@@ -2,4 +2,13 @@
 <resources>
     <string name="app_name">Figura Munda</string>
     <string name="channel_sweeps">Cleaning sweeps</string>
+
+    <string name="tagline">Shows you what a file reveals about you, then removes it.</string>
+    <string name="choose_folder">Choose a folder to sweep</string>
+    <string name="sweep_now">Sweep now</string>
+    <string name="forget">Stop sweeping and give the folders back</string>
+    <string name="no_folders">No folder granted yet. Nothing is swept, and nothing is scheduled, until one is.</string>
+    <string name="sweeping">Sweeping %1$d folder(s) every %2$d hours, under the %3$s profile.</string>
+    <string name="sweep_started">A sweep is queued. It runs when the system allows it.</string>
+    <string name="footnote">A sweep cleans files in place, in the folders you granted, with nobody watching. That is what it is for, and it is why the camera folder is the example and your documents folder is not.</string>
 </resources>

@@ -4,6 +4,7 @@ import android.content.Context
 import android.net.Uri
 import androidx.work.Constraints
 import androidx.work.ExistingPeriodicWorkPolicy
+import androidx.work.OneTimeWorkRequestBuilder
 import androidx.work.PeriodicWorkRequestBuilder
 import androidx.work.WorkManager
 import java.io.File
@@ -16,6 +17,9 @@ import java.util.concurrent.TimeUnit
  */
 object Schedule {
     private const val NAME = "figura-munda-sweep"
+
+    /** The period the screen offers and the runner is told about. */
+    const val HOURS = 6L
 
     /**
      * Ask for a sweep every [hours].
@@ -38,6 +42,17 @@ object Schedule {
             ExistingPeriodicWorkPolicy.UPDATE,
             request,
         )
+    }
+
+    /**
+     * One sweep, now, which is how the thing gets tried at all: the periodic
+     * one runs when the system feels like it, and that is not a demo.
+     *
+     * It goes through the same worker, so it obeys the same decisions, which
+     * includes declining when the runner says a sweep is not owed.
+     */
+    fun now(context: Context) {
+        WorkManager.getInstance(context).enqueue(OneTimeWorkRequestBuilder<SweepWorker>().build())
     }
 
     fun stop(context: Context) {
@@ -82,4 +97,29 @@ object Profiles {
     fun read(context: Context): String? = file(context).takeIf { it.exists() }?.readText()
 
     fun write(context: Context, toml: String) = file(context).writeText(toml)
+
+    /**
+     * On first run, the standard profile as the desktop writes it, bundled in
+     * `res/raw`. A sweep with no profile on disk does nothing at all, so an app
+     * that has never been given one would look broken rather than careful.
+     *
+     * Only ever written when absent: after that the file is the user's.
+     */
+    fun seed(context: Context) {
+        val file = file(context)
+        if (file.exists()) return
+        val toml = context.resources.openRawResource(R.raw.standard_profile)
+            .use { it.readBytes().toString(Charsets.UTF_8) }
+        file.writeText(toml)
+    }
+
+    /** The profile's own name, for the one line the screen shows. */
+    fun name(context: Context): String =
+        read(context)
+            ?.lineSequence()
+            ?.firstOrNull { it.startsWith("name") }
+            ?.substringAfter('"', "")
+            ?.substringBefore('"')
+            ?.takeIf { it.isNotEmpty() }
+            ?: "none"
 }

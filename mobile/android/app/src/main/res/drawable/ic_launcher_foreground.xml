@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- A page with three lines on it, the lower two broken: what the tool does to
+     a file, drawn as plainly as it can be. A placeholder, but an honest one, and
+     a vector so there is no binary in the repository. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <path
+        android:fillColor="#FFF7F7F5"
+        android:pathData="M36,28h24l12,12v40a4,4 0,0 1,-4 4H40a4,4 0,0 1,-4 -4V32a4,4 0,0 1,4 -4z" />
+    <path
+        android:fillColor="#FF4C7D9A"
+        android:pathData="M60,28l12,12h-12z" />
+    <path
+        android:fillColor="#FF1B1F24"
+        android:pathData="M44,52h20v3H44zM44,61h6v3h-6zM56,61h4v3h-4zM44,70h3v3h-3zM53,70h7v3h-7z" />
+</vector>

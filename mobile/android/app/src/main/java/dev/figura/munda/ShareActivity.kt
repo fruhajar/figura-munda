@@ -4,6 +4,7 @@ import android.app.Activity
 import android.content.Intent
 import android.net.Uri
 import android.os.Bundle
+import androidx.core.content.IntentCompat
 
 /**
  * The share sheet: cleaning a file on its way out.
@@ -24,9 +25,13 @@ class ShareActivity : Activity() {
     override fun onCreate(state: Bundle?) {
         super.onCreate(state)
         val incoming: List<Uri> = when (intent?.action) {
-            Intent.ACTION_SEND -> listOfNotNull(intent.getParcelableExtra(Intent.EXTRA_STREAM))
+            Intent.ACTION_SEND -> listOfNotNull(
+                IntentCompat.getParcelableExtra(intent, Intent.EXTRA_STREAM, Uri::class.java)
+            )
             Intent.ACTION_SEND_MULTIPLE ->
-                intent.getParcelableArrayListExtra<Uri>(Intent.EXTRA_STREAM) ?: emptyList()
+                IntentCompat.getParcelableArrayListExtra(
+                    intent, Intent.EXTRA_STREAM, Uri::class.java,
+                ) ?: emptyList()
             else -> emptyList()
         }
         if (incoming.isEmpty()) {

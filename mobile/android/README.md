@@ -1,9 +1,15 @@
 # The Android host
 
 **Nothing here has been compiled.** There is no Android SDK or NDK in the
-environment this was written in. These files are the interface and the
-scheduling decisions worked out in full; they are a starting point for someone
-with a toolchain, not a shipped app. Every line is unverified.
+environment this was written in. Every line is unverified, and the one defect
+that proves it was a call passing a boolean where the boundary takes an integer,
+which means this could not have built at all until it was found by reading.
+
+What is here is now meant to build and to run, rather than only to be read: the
+resources AGP needs exist, the launcher has an icon, the one screen does
+something when you open it, and a sweep can be started by hand instead of
+waiting for the system to feel like it. Whether it does build is the first thing
+to find out on a machine with a toolchain.
 
 What the host is responsible for, and why each piece is where it is, is in
 [`../README.md`](../README.md). In short: the user grants one folder through the
@@ -17,8 +23,23 @@ Present and internally consistent: the manifest, the Gradle files, the
 WorkManager schedule, the folder-grant and profile handling, the sweep loop with
 the copy it writes aside before truncating a document, the notification, the
 share path, the ProGuard rules the JNI entry points need, and the JNI
-declarations on both sides. Every class the manifest names exists, and every
-symbol the Kotlin references is defined.
+declarations on both sides. Every class the manifest names exists, every symbol
+the Kotlin references is defined, and every resource either file or the manifest
+asks for is in `res/`.
+
+Enough of a screen to try it: a heading, a line saying what is granted and how
+often it sweeps, and three buttons, built in code because what the settings
+screen should look like is a question for a device. **Choose a folder** takes the
+grant persistably and schedules the sweep; **Sweep now** enqueues one through the
+same worker, which is the only way to see anything happen on a phone, since the
+periodic one runs when the system allows; **Stop sweeping** gives the folders
+back and cancels the work.
+
+The standard profile, exactly as `fm-cli profile standard --save` writes it, is
+bundled in `res/raw/standard_profile.toml` with the runner enabled, and copied
+to `filesDir/profile.toml` on first run. Without it a sweep does nothing at all
+and the app would look broken rather than careful. After that first write the
+file belongs to the user.
 
 Read "internally consistent" as "checked by eye", because that is all it is. It
 was not even true until recently: the call into `Native.due` passed a boolean
@@ -41,13 +62,22 @@ Still missing, and each is a real gap rather than a detail:
 
 ## Building it, once there is a toolchain
 
-```
+```sh
+# Once: the SDK, the NDK, a JDK 17 or newer, and Gradle to make the wrapper.
 cargo install cargo-ndk
 rustup target add aarch64-linux-android armv7-linux-androideabi x86_64-linux-android
+gradle wrapper                 # the version is pinned in gradle/wrapper/
+
+# Every time:
 cargo ndk -t arm64-v8a -t armeabi-v7a -t x86_64 \
     -o app/src/main/jniLibs build --release -p fm-runner
-./gradlew assembleRelease
+./gradlew assembleDebug        # release needs a keystore you do not have yet
+adb install -r app/build/outputs/apk/debug/app-debug.apk
 ```
+
+`assembleDebug` rather than `assembleRelease` for the first attempt: the release
+build type turns on the shrinker and wants a signing config, and neither is what
+you want to be debugging on day one.
 
 The `fm-runner` crate builds as a `cdylib` for Android only; on every other
 target it is an ordinary library and the JNI module is not compiled at all.

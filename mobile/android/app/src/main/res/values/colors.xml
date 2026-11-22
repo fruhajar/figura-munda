@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Two colours, taken from the desktop window's palette so the phone and the
+     desktop look like one tool. Both are used by the launcher icon; the theme
+     takes everything else from Material3, which already knows what to do in
+     the dark. -->
+<resources>
+    <color name="ink">#FF1B1F24</color>
+    <color name="accent">#FF4C7D9A</color>
+</resources>
