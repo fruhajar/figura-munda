@@ -1,0 +1,39 @@
+# The standard profile, exactly as `fm-cli profile standard --save` writes it,
+# with the runner enabled and a six-hour period: granting a folder is the user
+# asking for a sweep, so the profile it starts from has to agree.
+#
+# Copied to filesDir/profile.toml on first run and then owned by the user. The
+# desktop writes this same file, so one profile can be carried between them.
+name = "standard"
+description = "Remove who made it, what made it and where. Keep the date, and leave the file looking ordinary."
+blending = "match-common"
+
+[actions]
+identity = "remove"
+device = "remove"
+location = "remove"
+time = "keep"
+correlation = "remove"
+history = "remove"
+hidden-payload = "remove"
+redaction-integrity = "report-only"
+structural-fingerprint = "keep"
+filesystem = "keep"
+
+[constants]
+generic-text = ""
+
+[constants.timestamp]
+year = 1980
+month = 1
+day = 1
+hour = 0
+minute = 0
+second = 0
+
+[runner]
+enabled = true
+interval-hours = 6
+roots = []
+new-files-only = false
+keep-original = false

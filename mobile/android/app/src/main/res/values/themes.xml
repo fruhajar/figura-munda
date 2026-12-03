@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Our own theme rather than a library style named straight from the manifest,
+     so the parent can change without touching the manifest.
+
+     Nothing here overrides a background or a text colour: the DayNight parent
+     handles both modes, and a hardcoded light background would give light text
+     on light paper the moment the phone is in dark mode. -->
+<resources>
+    <style name="Theme.FiguraMunda" parent="Theme.Material3.DayNight.NoActionBar">
+        <item name="colorPrimary">@color/accent</item>
+    </style>
+</resources>
